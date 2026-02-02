@@ -1,0 +1,811 @@
+-- Super Nova full script - BOTH rituals + menu + flings + wallslide + double jump exploit
+-- February 2026 version - consolidated & visibility fixes
+-- ADDED: Auto-regive weapon on respawn
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+
+local player = Players.LocalPlayer
+local pgui = player:WaitForChild("PlayerGui")
+
+loadstring(game:HttpGet("https://pastebin.com/raw/CYAA7yF7"))()   -- uncomment if you need it
+
+local OPEN_KEY = Enum.KeyCode.G
+
+-- ════════════════════════════════════════════════════════════════════════════════
+--  RITUAL 1 - Red "SN" shatter
+-- ════════════════════════════════════════════════════════════════════════════════
+local function snShatterRitual()
+    local ritualGui = Instance.new("ScreenGui")
+    ritualGui.Name = "SN_ShatterRitual"
+    ritualGui.ResetOnSpawn = false
+    ritualGui.IgnoreGuiInset = true
+    ritualGui.Enabled = true
+    ritualGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+    ritualGui.Parent = pgui
+
+    local bg = Instance.new("Frame")
+    bg.Size = UDim2.new(1,0,1,0)
+    bg.BackgroundColor3 = Color3.fromRGB(5,0,10)
+    bg.BorderSizePixel = 0
+    bg.ZIndex = -10
+    bg.Visible = true
+    bg.Parent = ritualGui
+
+    -- Debug flash
+    TweenService:Create(bg, TweenInfo.new(0.4), {BackgroundColor3 = Color3.fromRGB(120,0,0)}):Play()
+    task.wait(0.4)
+    TweenService:Create(bg, TweenInfo.new(0.6), {BackgroundColor3 = Color3.fromRGB(5,0,10)}):Play()
+
+    local glow = Instance.new("ImageLabel")
+    glow.Size = UDim2.new(4,0,4,0)
+    glow.AnchorPoint = Vector2.new(0.5,0.5)
+    glow.Position = UDim2.new(0.5,0,0.5,0)
+    glow.BackgroundTransparency = 1
+    glow.Image = "rbxassetid://2415795959"
+    glow.ImageColor3 = Color3.fromRGB(160,0,50)
+    glow.ImageTransparency = 0.7
+    glow.ZIndex = 5
+    glow.Visible = true
+    glow.Parent = bg
+
+    local heartbeat = Instance.new("Sound", bg)
+    heartbeat.SoundId = "rbxassetid://9046862937"
+    heartbeat.Volume = 0.7
+    heartbeat.Looped = true
+    pcall(heartbeat.Play, heartbeat)
+
+    local whispers = Instance.new("Sound", bg)
+    whispers.SoundId = "rbxassetid://1838553472"
+    whispers.Volume = 0.2
+    whispers.Looped = true
+    pcall(whispers.Play, whispers)
+
+    local particles = {}
+    local targetPositions = {}
+    for i = 0, 45 do
+        local t = i/45
+        local x = 0.35 + 0.08 * math.sin(t * math.pi * 2)
+        local y = 0.5 + 0.22 * math.sin(t * math.pi * 2 + math.pi/2)
+        table.insert(targetPositions, {x, y})
+    end
+    for i = 0, 45 do
+        local t = i/45
+        table.insert(targetPositions, {0.57, 0.28 + t*0.44})
+        table.insert(targetPositions, {0.67, 0.28 + t*0.44})
+        if i < 35 then table.insert(targetPositions, {0.57 + (i/35)*0.1, 0.28 + (i/35)*0.44}) end
+    end
+
+    for i = 1, 300 do
+        local sn = Instance.new("TextLabel")
+        sn.Text = "supernova hub"
+        sn.Font = Enum.Font.Creepster
+        sn.TextSize = math.random(40,110)
+        sn.TextColor3 = Color3.fromRGB(200,0,60)
+        sn.TextStrokeColor3 = Color3.fromRGB(100,0,0)
+        sn.BackgroundTransparency = 1
+        sn.TextTransparency = 1
+        sn.Rotation = math.random(-180,180)
+        sn.ZIndex = 20 + i
+        sn.Visible = true
+        sn.Parent = bg
+
+        local side = math.random(1,4)
+        if side == 1 then sn.Position = UDim2.new(-0.15,0,math.random(),0)
+        elseif side == 2 then sn.Position = UDim2.new(1.15,0,math.random(),0)
+        elseif side == 3 then sn.Position = UDim2.new(math.random(),0,-0.15,0)
+        else sn.Position = UDim2.new(math.random(),0,1.15,0) end
+
+        local pos = targetPositions[math.random(#targetPositions)]
+        TweenService:Create(sn, TweenInfo.new(4.8, Enum.EasingStyle.Quint), {
+            Position = UDim2.new(pos[1] + math.random(-70,70)/1000, 0, pos[2] + math.random(-70,70)/1000, 0),
+            TextTransparency = 0.22,
+            Rotation = 0
+        }):Play()
+        table.insert(particles, sn)
+        task.wait(0.008)
+    end
+
+    task.wait(5.2)
+    for _, p in pairs(particles) do
+        TweenService:Create(p, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 3), {
+            TextColor3 = Color3.fromRGB(255,40,40),
+            TextSize = p.TextSize + 35
+        }):Play()
+    end
+
+    local finalSN = Instance.new("TextLabel")
+    finalSN.AnchorPoint = Vector2.new(0.5,0.5)
+    finalSN.Position = UDim2.new(0.5,0,0.5,0)
+    finalSN.Size = UDim2.new(0,1400,0,1000)
+    finalSN.BackgroundTransparency = 1
+    finalSN.Text = "menu"
+    finalSN.Font = Enum.Font.Creepster
+    finalSN.TextSize = 1000
+    finalSN.TextColor3 = Color3.fromRGB(255,0,80)
+    finalSN.TextTransparency = 1
+    finalSN.ZIndex = 100
+    finalSN.Visible = true
+    finalSN.Parent = bg
+    TweenService:Create(finalSN, TweenInfo.new(1.3), {TextTransparency = 0}):Play()
+
+    local msg = Instance.new("TextLabel")
+    msg.AnchorPoint = Vector2.new(0.5,0.5)
+    msg.Position = UDim2.new(0.5,0,0.76,0)
+    msg.Size = UDim2.new(1,0,0,160)
+    msg.BackgroundTransparency = 1
+    msg.Text = ""
+    msg.TextColor3 = Color3.fromRGB(255,80,80)
+    msg.Font = Enum.Font.Creepster
+    msg.TextSize = 120
+    msg.TextTransparency = 1
+    msg.ZIndex = 110
+    msg.Visible = true
+    msg.Parent = bg
+    TweenService:Create(msg, TweenInfo.new(2), {TextTransparency = 0}):Play()
+
+    task.wait(3)
+
+    local cracks = {}
+    for i = 1, 8 do
+        local c = Instance.new("ImageLabel")
+        c.Size = UDim2.new(1,0,1,0)
+        c.BackgroundTransparency = 1
+        c.Image = "rbxassetid://5100952960"
+        c.ImageTransparency = 1
+        c.ImageColor3 = Color3.fromRGB(255,120,120)
+        c.Rotation = math.random(0,360)
+        c.ZIndex = 150 + i
+        c.Visible = true
+        c.Parent = bg
+        table.insert(cracks, c)
+        TweenService:Create(c, TweenInfo.new(0.7 + i*0.09), {ImageTransparency = 0.22 - i*0.02}):Play()
+    end
+
+    local boom = Instance.new("Sound", bg)
+    boom.SoundId = "rbxassetid://9046870912"
+    boom.Volume = 1.3
+    pcall(boom.Play, boom)
+
+    for i = 1, 3 do
+        bg.BackgroundColor3 = Color3.fromRGB(255,0,0)
+        task.wait(0.09)
+        bg.BackgroundColor3 = Color3.fromRGB(5,0,10)
+        task.wait(0.09)
+    end
+
+    for _, p in pairs(particles) do
+        TweenService:Create(p, TweenInfo.new(0.85), {
+            Position = p.Position + UDim2.new(math.random(-2,2),0,math.random(-2,2),0),
+            TextTransparency = 1,
+            Rotation = p.Rotation + math.random(-1800,1800)
+        }):Play()
+    end
+
+    TweenService:Create(finalSN, TweenInfo.new(0.9), {TextTransparency = 1, Size = UDim2.new(0,3500,0,3500)}):Play()
+    TweenService:Create(msg, TweenInfo.new(0.7), {TextTransparency = 1}):Play()
+    TweenService:Create(glow, TweenInfo.new(1), {ImageTransparency = 1}):Play()
+    TweenService:Create(bg, TweenInfo.new(1.1), {BackgroundTransparency = 1}):Play()
+    for _, c in pairs(cracks) do TweenService:Create(c, TweenInfo.new(1), {ImageTransparency = 1}):Play() end
+
+    task.wait(1.5)
+    ritualGui:Destroy()
+end
+
+spawn(snShatterRitual)
+
+-- ════════════════════════════════════════════════════════════════════════════════
+--  RITUAL 2 - Purple glitch / numbers "super nova clan"
+-- ════════════════════════════════════════════════════════════════════════════════
+task.spawn(function()
+    task.wait(1.2)
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "TrueCrackRitual"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.Enabled = true
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+    gui.Parent = pgui
+
+    local bg = Instance.new("Frame")
+    bg.Size = UDim2.new(1,0,1,0)
+    bg.BackgroundColor3 = Color3.fromRGB(5,0,15)
+    bg.BorderSizePixel = 0
+    bg.ZIndex = -10
+    bg.Visible = true
+    bg.Parent = gui
+
+    -- Debug flash
+    TweenService:Create(bg, TweenInfo.new(0.4), {BackgroundColor3 = Color3.fromRGB(80,0,60)}):Play()
+    task.wait(0.4)
+    TweenService:Create(bg, TweenInfo.new(0.6), {BackgroundColor3 = Color3.fromRGB(5,0,15)}):Play()
+
+    local glow = Instance.new("ImageLabel")
+    glow.Size = UDim2.new(7,0,7,0)
+    glow.AnchorPoint = Vector2.new(0.5,0.5)
+    glow.Position = UDim2.new(0.5,0,0.5,0)
+    glow.BackgroundTransparency = 1
+    glow.Image = "rbxassetid://2415795959"
+    glow.ImageColor3 = Color3.fromRGB(180,0,255)
+    glow.ImageTransparency = 0.6
+    glow.ZIndex = 5
+    glow.Visible = true
+    glow.Parent = bg
+
+    local hb = Instance.new("Sound", bg)
+    hb.SoundId = "rbxassetid://9046862937"
+    hb.Volume = 0.8
+    hb.Looped = true
+    pcall(hb.Play, hb)
+
+    local ws = Instance.new("Sound", bg)
+    ws.SoundId = "rbxassetid://1838553472"
+    ws.Volume = 0.3
+    ws.Looped = true
+    pcall(ws.Play, ws)
+
+    local parts = {}
+    for i = 1, 300 do
+        local t = Instance.new("TextLabel")
+        t.Text = ""
+        t.Font = Enum.Font.GothamBlack
+        t.TextSize = math.random(70,160)
+        t.TextColor3 = Color3.fromRGB(255,60,140)
+        t.TextStrokeColor3 = Color3.fromRGB(200,0,255)
+        t.BackgroundTransparency = 1
+        t.TextTransparency = 1
+        t.Rotation = math.random(-180,180)
+        t.ZIndex = 30 + i
+        t.Visible = true
+        t.Parent = bg
+
+        local side = math.random(1,4)
+        if side==1 then t.Position = UDim2.new(-0.3,0,math.random(),0)
+        elseif side==2 then t.Position = UDim2.new(1.3,0,math.random(),0)
+        elseif side==3 then t.Position = UDim2.new(math.random(),0,-0.3,0)
+        else t.Position = UDim2.new(math.random(),0,1.3,0) end
+
+        local a = math.rad(math.random(0,359))
+        TweenService:Create(t, TweenInfo.new(4.8, Enum.EasingStyle.Quint), {
+            Position = UDim2.new(0.5 + math.cos(a)*0.32, 0, 0.5 + math.sin(a)*0.32, 0),
+            TextTransparency = 0.15,
+            Rotation = 0
+        }):Play()
+        table.insert(parts, t)
+        task.wait(0.006)
+    end
+
+    task.wait(5)
+
+    local center = Instance.new("TextLabel")
+    center.AnchorPoint = Vector2.new(0.5,0.5)
+    center.Position = UDim2.new(0.5,0,0.5,0)
+    center.Size = UDim2.new(0,2000,0,1000)
+    center.BackgroundTransparency = 1
+    center.Text = "super nova hub"
+    center.Font = Enum.Font.GothamBlack
+    center.TextSize = 1000
+    center.TextColor3 = Color3.fromRGB(255,80,180)
+    center.TextStrokeColor3 = Color3.fromRGB(220,0,255)
+    center.TextTransparency = 1
+    center.ZIndex = 200
+    center.Visible = true
+    center.Parent = bg
+    TweenService:Create(center, TweenInfo.new(1.4), {TextTransparency = 0}):Play()
+
+    task.wait(2.8)
+
+    local cracks = {}
+    for i = 1, 16 do
+        local c = Instance.new("ImageLabel")
+        c.Size = UDim2.new(1.6,0,1.6,0)
+        c.Position = UDim2.new(0.5,0,0.5,0)
+        c.AnchorPoint = Vector2.new(0.5,0.5)
+        c.BackgroundTransparency = 1
+        c.Image = "rbxassetid://5100952960"
+        c.ImageTransparency = 1
+        c.ImageColor3 = Color3.fromRGB(255,100,180)
+        c.Rotation = math.random(0,360)
+        c.ZIndex = 250 + i
+        c.Visible = true
+        c.Parent = bg
+        table.insert(cracks, c)
+        TweenService:Create(c, TweenInfo.new(0.6 + i*0.07), {ImageTransparency = 0.03}):Play()
+    end
+
+    local boom = Instance.new("Sound", bg)
+    boom.SoundId = "rbxassetid://9046870912"
+    boom.Volume = 2
+    boom.Pitch = 0.8
+    pcall(boom.Play, boom)
+
+    local glass = Instance.new("Sound", bg)
+    glass.SoundId = "rbxassetid://267633351"
+    glass.Volume = 2.2
+    pcall(glass.Play, glass)
+
+    for i = 1, 9 do
+        bg.BackgroundColor3 = Color3.fromRGB(255,20,80)
+        task.wait(0.05)
+        bg.BackgroundColor3 = Color3.fromRGB(5,0,15)
+        task.wait(0.05)
+    end
+
+    for i = 1, 40 do
+        local shard = Instance.new("Frame")
+        shard.Size = UDim2.new(0, math.random(500,1200), 0, math.random(500,1200))
+        shard.Position = UDim2.new(math.random(), -shard.Size.X.Offset/2, math.random(), -shard.Size.Y.Offset/2)
+        shard.AnchorPoint = Vector2.new(0.5,0.5)
+        shard.BackgroundColor3 = Color3.fromRGB(8,0,20)
+        shard.BorderSizePixel = 0
+        shard.ZIndex = 300 + i
+        shard.Visible = true
+        shard.Parent = bg
+        Instance.new("UICorner", shard).CornerRadius = UDim.new(0, math.random(50,200))
+
+        local angle = math.rad(math.random(0,359))
+        local power = math.random(1500,3000)
+        TweenService:Create(shard, TweenInfo.new(1.1, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+            Position = UDim2.new(0.5 + math.cos(angle)*power/1000, 0, 0.5 + math.sin(angle)*power/1000, 0),
+            Rotation = math.random(-1440,1440),
+            BackgroundTransparency = 1
+        }):Play()
+    end
+
+    for _, p in pairs(parts) do
+        TweenService:Create(p, TweenInfo.new(0.7), {
+            TextTransparency = 1,
+            Rotation = p.Rotation + math.random(-3600,3600),
+            Position = p.Position + UDim2.new(math.random(-6,6),0,math.random(-6,6),0)
+        }):Play()
+    end
+
+    TweenService:Create(center, TweenInfo.new(0.7), {TextTransparency = 1, Size = UDim2.new(0,6000,0,6000)}):Play()
+    TweenService:Create(glow, TweenInfo.new(0.9), {ImageTransparency = 1}):Play()
+
+    task.wait(1.3)
+    bg.BackgroundColor3 = Color3.new(0,0,0)
+    task.wait(0.15)
+    gui:Destroy()
+end)
+
+-- ════════════════════════════════════════════════════════════════════════════════
+--  Notifications
+-- ════════════════════════════════════════════════════════════════════════════════
+task.wait(6)
+
+local function sendNotification(ti, te, du, ic)
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {Title = ti, Text = te, Duration = du or 5, Icon = ic})
+    end)
+end
+
+sendNotification("Super Nova has corrupted you.", "You just got beamed", 5)
+task.wait(3)
+sendNotification("Just kidding!", "Don't be scared lol", 6)
+task.wait(3)
+sendNotification("how to use.", "Equip Grenade 2 and jump without shiftlock", 4, "rbxassetid://6031075933")
+
+_G.SendNotif = sendNotification
+
+-- ════════════════════════════════════════════════════════════════════════════════
+--  Throwing Knife spin + sideways fling
+-- ════════════════════════════════════════════════════════════════════════════════
+local spinSpeed = 40
+local flingPower = 200
+local REQUIRED_TOOL_NAME = "Throwing Knife"
+local spinning = false
+local currentTool = nil
+
+local function isCorrectToolEquipped()
+    local char = player.Character
+    if not char then return false end
+    local tool = char:FindFirstChildOfClass("Tool")
+    return tool and tool.Name == REQUIRED_TOOL_NAME
+end
+
+local function onCharacterAdded(char)
+    char.ChildAdded:Connect(function(child)
+        if child:IsA("Tool") and child.Name == REQUIRED_TOOL_NAME then
+            spinning = true
+            currentTool = child
+            spawn(function()
+                while spinning and currentTool and currentTool.Parent == char do
+                    RunService.RenderStepped:Wait()
+                    local root = char:FindFirstChild("HumanoidRootPart")
+                    if root then
+                        root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(spinSpeed), 0)
+                    end
+                end
+            end)
+        end
+    end)
+
+    char.ChildRemoved:Connect(function(child)
+        if child == currentTool then
+            spinning = false
+            currentTool = nil
+        end
+    end)
+
+    local humanoid = char:WaitForChild("Humanoid")
+    local root = char:WaitForChild("HumanoidRootPart")
+
+    humanoid.Jumping:Connect(function()
+        if spinning and isCorrectToolEquipped() and root then
+            local sideways = root.CFrame.RightVector * flingPower
+            root.AssemblyLinearVelocity = Vector3.new(sideways.X, root.AssemblyLinearVelocity.Y, sideways.Z)
+        end
+    end)
+end
+
+if player.Character then onCharacterAdded(player.Character) end
+player.CharacterAdded:Connect(onCharacterAdded)
+
+-- ════════════════════════════════════════════════════════════════════════════════
+--  Camera direction fling (second Throwing Knife jump system)
+-- ════════════════════════════════════════════════════════════════════════════════
+local toolName = "Throwing Knife"
+local sidewaysForce = 200
+local upwardForce = 50
+local isEquipped = false
+
+local function launchUpAndSideways()
+    local character = player.Character
+    if not character then return end
+
+    local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if not humanoidRootPart or not humanoid then return end
+
+    local camera = workspace.CurrentCamera
+    local camRight = camera.CFrame.RightVector
+
+    local launchVelocity = (camRight * sidewaysForce) + Vector3.new(0, upwardForce, 0)
+    humanoidRootPart.Velocity = launchVelocity
+end
+
+local function onCharacterAddedTool(character)
+    character.ChildAdded:Connect(function(child)
+        if child:IsA("Tool") and child.Name == toolName then
+            child.Equipped:Connect(function()
+                isEquipped = true
+            end)
+            child.Unequipped:Connect(function()
+                isEquipped = false
+            end)
+        end
+    end)
+end
+
+if player.Character then onCharacterAddedTool(player.Character) end
+player.CharacterAdded:Connect(onCharacterAddedTool)
+
+UserInputService.JumpRequest:Connect(function()
+    if isEquipped then
+        launchUpAndSideways()
+    end
+end)
+
+-- ════════════════════════════════════════════════════════════════════════════════
+--  Wall sliding
+-- ════════════════════════════════════════════════════════════════════════════════
+local wallCheckDistance = 1
+local rightSlideSpeed = 200
+
+local function setupCharacter(character)
+    local humanoid = character:WaitForChild("Humanoid")
+    local rootPart = character:WaitForChild("HumanoidRootPart")
+    local wallSliding = false
+
+    local function isTouchingWall()
+        local forward = rootPart.CFrame.LookVector
+        local ray = Ray.new(rootPart.Position, forward * wallCheckDistance)
+        local part = workspace:FindPartOnRay(ray, character)
+        if part and part.CanCollide then
+            return true
+        end
+        return false
+    end
+
+    local connection = RunService.RenderStepped:Connect(function()
+        local state = humanoid:GetState()
+        if state == Enum.HumanoidStateType.Freefall then
+            if isTouchingWall() then
+                if not wallSliding then
+                    wallSliding = true
+                end
+                local rightVector = rootPart.CFrame.RightVector
+                local currentVel = rootPart.Velocity
+                rootPart.Velocity = rightVector * rightSlideSpeed + Vector3.new(0, currentVel.Y, 0)
+            else
+                wallSliding = false
+            end
+        else
+            wallSliding = false
+        end
+    end)
+
+    humanoid.Died:Connect(function()
+        if connection then
+            connection:Disconnect()
+        end
+    end)
+end
+
+if player.Character then
+    setupCharacter(player.Character)
+end
+player.CharacterAdded:Connect(setupCharacter)
+
+-- ════════════════════════════════════════════════════════════════════════════════
+--  Double jump exploit (Q key)
+-- ════════════════════════════════════════════════════════════════════════════════
+local hasDoubleJumped = false
+local canUse = true
+
+local function performDoubleJump()
+    if not canUse then return end
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if humanoid and not hasDoubleJumped then
+        humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        task.wait(0.1)
+
+        for _, v in ipairs(player.Backpack:GetChildren()) do
+            if v.Name == "C4" and v:FindFirstChild("RemoteEvent") then
+                v.Parent = player.Character
+                task.wait()
+                humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+                task.wait(0.1)
+                humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+                v.RemoteEvent:FireServer(player:GetMouse().Hit.LookVector)
+                v.Parent = player.Backpack
+            end
+        end
+
+        task.wait(0.1)
+
+        for _, v in ipairs(player.Backpack:GetChildren()) do
+            if v.Name == "Grenade" and v:FindFirstChild("RemoteEvent") then
+                v.Parent = player.Character
+                task.wait()
+                humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+                task.wait(0.1)
+                humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+                v:Activate()
+                v.Parent = player.Backpack
+            end
+        end
+
+        hasDoubleJumped = true
+        canUse = false
+    end
+end
+
+local function setupInput()
+    if _G.InputConnection then
+        _G.InputConnection:Disconnect()
+    end
+
+    _G.InputConnection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if gameProcessed then return end
+        if input.KeyCode == Enum.KeyCode.Q then
+            performDoubleJump()
+        end
+    end)
+end
+
+player.CharacterAdded:Connect(function()
+    task.wait(1)
+    hasDoubleJumped = false
+    canUse = true
+    setupInput()
+end)
+
+if player.Character then
+    setupInput()
+end
+
+-- ════════════════════════════════════════════════════════════════════════════════
+--  Weapon menu (G key toggle) WITH AUTO-REGIVE ON RESPAWN
+-- ════════════════════════════════════════════════════════════════════════════════
+task.wait(1)
+
+-- Store the last selected weapon
+local lastSelectedWeapon = nil
+
+local function equipWeapon(weaponName)
+    local menuScreen = player.PlayerGui:FindFirstChild("Menu Screen")
+    if menuScreen and menuScreen:FindFirstChild("RemoteEvent") then
+        menuScreen.RemoteEvent:FireServer(weaponName)
+        task.wait(0.3)
+        local char = player.Character
+        if char then
+            local tool = player.Backpack:FindFirstChild(weaponName)
+            if tool then tool.Parent = char end
+        end
+        menuScreen:Destroy()
+        
+        -- Store the selected weapon for auto-regive
+        lastSelectedWeapon = weaponName
+        print("Weapon '" .. weaponName .. "' selected for auto-regive")
+    end
+end
+
+-- Function to auto-give weapon on respawn
+local function autoRegiveOnRespawn(character)
+    if lastSelectedWeapon then
+        -- Wait a bit for the character to fully load
+        task.wait(1.5)
+        
+        -- Check if the weapon already exists in backpack
+        if not player.Backpack:FindFirstChild(lastSelectedWeapon) then
+            local menuScreen = player.PlayerGui:FindFirstChild("Menu Screen")
+            if menuScreen and menuScreen:FindFirstChild("RemoteEvent") then
+                -- Request the weapon
+                menuScreen.RemoteEvent:FireServer(lastSelectedWeapon)
+                task.wait(0.5)
+                menuScreen:Destroy()
+                
+                -- Auto-equip the weapon
+                local tool = player.Backpack:FindFirstChild(lastSelectedWeapon)
+                if tool and character then
+                    tool.Parent = character
+                    print("Auto-equipped '" .. lastSelectedWeapon .. "' on respawn")
+                end
+            else
+                -- Try again after a delay if menu screen doesn't exist yet
+                task.wait(2)
+                autoRegiveOnRespawn(character)
+            end
+        end
+    end
+end
+
+-- Connect auto-regive to character added event
+player.CharacterAdded:Connect(autoRegiveOnRespawn)
+
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "SN_MenuToggle"
+toggleBtn.Size = UDim2.new(0,100,0,100)
+toggleBtn.Position = UDim2.new(0,15,0.5,-50)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(20,0,0)
+toggleBtn.BorderSizePixel = 5
+toggleBtn.BorderColor3 = Color3.fromRGB(255,0,50)
+toggleBtn.Text = "SN"
+toggleBtn.TextColor3 = Color3.fromRGB(255,80,80)
+toggleBtn.Font = Enum.Font.Creepster
+toggleBtn.TextSize = 70
+toggleBtn.ZIndex = 10
+toggleBtn.Parent = pgui
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0,25)
+
+local menuGui = Instance.new("ScreenGui")
+menuGui.Name = "SN_Menu"
+menuGui.ResetOnSpawn = false
+menuGui.Parent = pgui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,420,0,580)
+frame.Position = UDim2.new(1,-440,0.5,-290)
+frame.BackgroundColor3 = Color3.fromRGB(15,0,0)
+frame.Visible = false
+frame.Parent = menuGui
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,20)
+
+local stroke = Instance.new("UIStroke", frame)
+stroke.Color = Color3.fromRGB(200,0,0)
+stroke.Thickness = 4
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,80)
+title.BackgroundTransparency = 1
+title.Text = "SN WEAPONS (CLICK TO EQUIP)"
+title.TextColor3 = Color3.fromRGB(255,50,50)
+title.Font = Enum.Font.Creepster
+title.TextSize = 50
+title.Parent = frame
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0,50,0,50)
+closeBtn.Position = UDim2.new(1,-60,0,10)
+closeBtn.BackgroundTransparency = 1
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255,80,80)
+closeBtn.TextSize = 50
+closeBtn.Parent = frame
+
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1,-40,1,-110)
+scroll.Position = UDim2.new(0,20,0,90)
+scroll.BackgroundTransparency = 1
+scroll.ScrollBarThickness = 10
+scroll.ScrollBarImageColor3 = Color3.fromRGB(200,0,0)
+scroll.Parent = frame
+
+local layout = Instance.new("UIListLayout", scroll)
+layout.Padding = UDim.new(0,15)
+
+local weapons = {
+    {"Emerald Greatsword", "Emerald Greatsword"},
+    {"Blood Dagger", "Blood Dagger"},
+    {"Pan", "Pan"},
+    {"Scythe", "Scythe"},
+    {"Pink Hammer", "Pink Hammer"},
+    {"Frost Spear", "Frost Spear"},
+    {"Katana", "Katana"}
+}
+
+local function addItem(name, display)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1,-20,0,75)
+    btn.BackgroundColor3 = Color3.fromRGB(35,0,0)
+    btn.Text = display
+    btn.TextColor3 = Color3.fromRGB(255,100,100)
+    btn.Font = Enum.Font.Creepster
+    btn.TextSize = 28
+    btn.Parent = scroll
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0,12)
+    local s = Instance.new("UIStroke", btn)
+    s.Color = Color3.fromRGB(180,0,0)
+    s.Thickness = 2
+    btn.MouseButton1Click:Connect(function() 
+        equipWeapon(name) 
+    end)
+end
+
+for _, w in ipairs(weapons) do addItem(w[1], w[2]) end
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    scroll.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y + 30)
+end)
+
+local isOpen = false
+local function toggleMenu()
+    isOpen = not isOpen
+    frame.Visible = isOpen
+    toggleBtn.BackgroundColor3 = isOpen and Color3.fromRGB(120,0,0) or Color3.fromRGB(20,0,0)
+end
+
+toggleBtn.MouseButton1Click:Connect(toggleMenu)
+closeBtn.MouseButton1Click:Connect(toggleMenu)
+UserInputService.InputBegan:Connect(function(i,gp)
+    if not gp and i.KeyCode == OPEN_KEY then toggleMenu() end
+end)
+
+print("Super Nova full script loaded - both rituals + all features + auto-regive on respawn")
+
+--[[
+	WARNING: Heads up! This script has not been verified by ScriptBlox. Use at your own risk!
+]]
+--[[
+	WARNING: Heads up! This script has not been verified by ScriptBlox. Use at your own risk!
+]]
+
+--Player Info
+_G.HeadSize = 10	
+_G.Disabled = true
+ 
+
+--Don't Touch
+game:GetService('RunService').RenderStepped:connect(function()
+if _G.Disabled then
+for i,v in next, game:GetService('Players'):GetPlayers() do
+if v.Name ~= game:GetService('Players').LocalPlayer.Name then
+pcall(function()
+v.Character.HumanoidRootPart.Size = Vector3.new(_G.HeadSize,_G.HeadSize,_G.HeadSize)
+--TRANSPARENCY of the HITBOX
+v.Character.HumanoidRootPart.Transparency = 0.9
+v.Character.HumanoidRootPart.BrickColor = BrickColor.new("Really blue")
+v.Character.HumanoidRootPart.Material = "Neon"
+v.Character.HumanoidRootPart.CanCollide = false
+end)
+end
+end
+end
+end)
